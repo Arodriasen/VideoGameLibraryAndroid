@@ -30,32 +30,60 @@
     <Color x:Key="Gray950">#141414</Color>
 
     <!-- ── Superficies de contenido ──────────────────────────────────────────────
-         Añadidas para que las tarjetas y los chips de la ficha no sean el lavanda
-         fijo Secondary en modo oscuro. Se usan siempre por pares con
-         AppThemeBinding (Light=…Light, Dark=…Dark) en las páginas; el par mantiene
-         la misma familia morada que la marca, solo cambia de valor.
-         Todo lo de arriba se conserva tal cual: esto es aditivo. -->
+         La app pasa a un único look "vidrio" CLARO siempre, sin importar el tema del
+         sistema (primero se probó oscuro; el usuario lo vio en el móvil y pidió claro
+         en su lugar). Light y Dark de cada par resuelven al MISMO valor claro/
+         translúcido. Se mantienen los dos nombres (Light/Dark) sin tocar los
+         AppThemeBinding ya puestos en las páginas: ninguna página necesita cambiar
+         para heredar el look nuevo, solo estos valores. -->
 
-    <!-- Fondo de tarjeta/chip: el lavanda de siempre en claro, un morado casi negro en oscuro -->
-    <Color x:Key="SurfaceCardLight">#EDE7F6</Color>
-    <Color x:Key="SurfaceCardDark">#241F2E</Color>
+    <!-- Fondo de tarjeta/chip: blanco translúcido sobre el fondo claro con degradado -->
+    <Color x:Key="SurfaceCardLight">#D9FFFFFF</Color>
+    <Color x:Key="SurfaceCardDark">#D9FFFFFF</Color>
 
-    <!-- Línea divisoria y borde de tarjeta -->
-    <Color x:Key="SurfaceLineLight">#DCD3EC</Color>
-    <Color x:Key="SurfaceLineDark">#3A3346</Color>
+    <!-- Línea divisoria y borde de tarjeta: borde de vidrio con un tinte morado de marca -->
+    <Color x:Key="SurfaceLineLight">#2A673AB7</Color>
+    <Color x:Key="SurfaceLineDark">#2A673AB7</Color>
 
-    <!-- Texto principal sobre esas superficies -->
+    <!-- Texto principal sobre esas superficies: violeta casi negro, legible sobre el vidrio claro -->
     <Color x:Key="OnSurfaceLight">#241F2E</Color>
-    <Color x:Key="OnSurfaceDark">#EDEAF3</Color>
+    <Color x:Key="OnSurfaceDark">#241F2E</Color>
 
-    <!-- Texto secundario (antes Gray500 en claro, ilegible en oscuro) -->
-    <Color x:Key="TextMutedLight">#6E6E6E</Color>
-    <Color x:Key="TextMutedDark">#A79FB5</Color>
+    <!-- Texto secundario: gris violáceo -->
+    <Color x:Key="TextMutedLight">#726B85</Color>
+    <Color x:Key="TextMutedDark">#726B85</Color>
 
     <!-- Texto y accento sobre una carátula (el degradado oscuro es igual en ambos
          modos, así que estos NO llevan AppThemeBinding). Sustituye al #DDDDDD suelto. -->
     <Color x:Key="OnCover">#F2F0F7</Color>
     <Color x:Key="OnCoverMuted">#C6C0D4</Color>
+
+    <!-- Insignia de estado sobre la carátula (misma lógica que OnCover: el fondo de la
+         insignia es semitransparente oscuro en ambos temas, así que estos colores tampoco
+         llevan AppThemeBinding). -->
+    <Color x:Key="StatusBadgeBackground">#B3000000</Color>
+    <Color x:Key="StatusPlayed">#66BB6A</Color>
+    <Color x:Key="StatusPending">#FFB74D</Color>
+
+    <!-- Tono de la barra superior nativa de Shell: Android no permite vidrio de verdad
+         ahí, así que se retinta a un lavanda muy claro que combine con el fondo en vez
+         del morado de marca plano. -->
+    <Color x:Key="ShellBarColor">#F8F5FC</Color>
+
+    <!-- Fondo de página: degradado vertical claro (blanco con un punto de lavanda),
+         para que el vidrio de las superficies encima se note sin perder legibilidad. -->
+    <LinearGradientBrush x:Key="PageBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F5F1FC" Offset="0.0" />
+        <GradientStop Color="#ECE3F9" Offset="0.55" />
+        <GradientStop Color="#FAF9FD" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Degradado de acento (dos tonos de Primary) para botones/FAB/pestaña activa,
+         en vez del morado plano de antes. -->
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7642D2" Offset="0.0" />
+        <GradientStop Color="#402471" Offset="1.0" />
+    </LinearGradientBrush>
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
     <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>

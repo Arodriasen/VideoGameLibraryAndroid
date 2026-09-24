@@ -42,21 +42,25 @@
                     </BoxView.Background>
                 </BoxView>
 
-                <!-- COMPARTIR/EDITAR/ELIMINAR: solo icono, flotando sobre la portada (círculo
-                     blanco de fondo para que se vean igual de bien sobre cualquier carátula).
-                     48 px en vez de 40: mínimo táctil de Android. -->
+                <!-- COMPARTIR/EDITAR/ELIMINAR: solo icono, flotando sobre la portada, ahora en
+                     círculos de vidrio (blanco translúcido + borde con brillo) en vez del círculo
+                     blanco opaco de antes, para que encajen con el resto del rediseño
+                     glassmorphism. 48 px: mínimo táctil de Android. -->
                 <HorizontalStackLayout HorizontalOptions="End" VerticalOptions="Start" Margin="0,12,12,0" Spacing="10">
                     <ImageButton Source="icon_share.svg" Command="{Binding ShareCommand}"
                                  WidthRequest="48" HeightRequest="48" Padding="12" CornerRadius="24"
-                                 BackgroundColor="White"
+                                 BackgroundColor="{StaticResource SurfaceCardLight}"
+                                 BorderColor="{StaticResource SurfaceLineLight}" BorderWidth="1"
                                  SemanticProperties.Description="Compartir juego" />
                     <ImageButton Source="icon_pencil.svg" Command="{Binding EditCommand}"
                                  WidthRequest="48" HeightRequest="48" Padding="12" CornerRadius="24"
-                                 BackgroundColor="White"
+                                 BackgroundColor="{StaticResource SurfaceCardLight}"
+                                 BorderColor="{StaticResource SurfaceLineLight}" BorderWidth="1"
                                  SemanticProperties.Description="Editar juego" />
                     <ImageButton Source="icon_trash_red.svg" Command="{Binding DeleteCommand}"
                                  WidthRequest="48" HeightRequest="48" Padding="12" CornerRadius="24"
-                                 BackgroundColor="White"
+                                 BackgroundColor="{StaticResource SurfaceCardLight}"
+                                 BorderColor="{StaticResource SurfaceLineLight}" BorderWidth="1"
                                  SemanticProperties.Description="Eliminar juego" />
                 </HorizontalStackLayout>
 
@@ -94,11 +98,11 @@
                         </Border.GestureRecognizers>
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BackgroundColor" Value="Transparent" />
-                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource SurfaceLineLight}, Dark={StaticResource SurfaceLineDark}}" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Stroke" Value="{StaticResource SurfaceLineDark}" />
                                 <Style.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding Played}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                        <Setter Property="Background" Value="{StaticResource AccentGradientBrush}" />
                                         <Setter Property="Stroke" Value="{StaticResource Primary}" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -126,11 +130,11 @@
                         </Border.GestureRecognizers>
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BackgroundColor" Value="Transparent" />
-                                <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource SurfaceLineLight}, Dark={StaticResource SurfaceLineDark}}" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="Stroke" Value="{StaticResource SurfaceLineDark}" />
                                 <Style.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsWishlist}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                        <Setter Property="Background" Value="{StaticResource AccentGradientBrush}" />
                                         <Setter Property="Stroke" Value="{StaticResource Primary}" />
                                     </DataTrigger>
                                 </Style.Triggers>

@@ -18,50 +18,62 @@
     <Grid RowDefinitions="*,Auto">
 
         <ScrollView Grid.Row="0">
-            <VerticalStackLayout Padding="20,16" Spacing="18">
+            <VerticalStackLayout Padding="16" Spacing="12">
 
-                <VerticalStackLayout IsVisible="{Binding HasPlatforms}" Spacing="4">
-                    <Label Text="PLATAFORMA" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Platforms}"
-                                         BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
-                </VerticalStackLayout>
+                <Border Style="{StaticResource GlassCard}" Padding="14,10" IsVisible="{Binding HasPlatforms}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="PLATAFORMA" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMutedDark}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Platforms}"
+                                             BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
 
-                <VerticalStackLayout IsVisible="{Binding HasGenres}" Spacing="4">
-                    <Label Text="GÉNERO" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Genres}"
-                                         BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
-                </VerticalStackLayout>
+                <Border Style="{StaticResource GlassCard}" Padding="14,10" IsVisible="{Binding HasGenres}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="GÉNERO" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMutedDark}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Genres}"
+                                             BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
 
-                <VerticalStackLayout IsVisible="{Binding HasTags}" Spacing="4">
-                    <Label Text="ETIQUETAS" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Tags}"
-                                         BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
-                </VerticalStackLayout>
+                <Border Style="{StaticResource GlassCard}" Padding="14,10" IsVisible="{Binding HasTags}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="ETIQUETAS" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMutedDark}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Tags}"
+                                             BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
 
-                <VerticalStackLayout IsVisible="{Binding HasYears}" Spacing="4">
-                    <Label Text="AÑO" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Years}"
-                                         BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
-                </VerticalStackLayout>
+                <Border Style="{StaticResource GlassCard}" Padding="14,10" IsVisible="{Binding HasYears}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="AÑO" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMutedDark}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Years}"
+                                             BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
 
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="PUNTUACIÓN" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Ratings}"
-                                         BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
-                </VerticalStackLayout>
+                <Border Style="{StaticResource GlassCard}" Padding="14,10">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="PUNTUACIÓN" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMutedDark}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Ratings}"
+                                             BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
 
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="ESTADO" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource Gray500}" />
-                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Played}"
-                                         BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
-                </VerticalStackLayout>
+                <Border Style="{StaticResource GlassCard}" Padding="14,10">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="ESTADO" FontSize="12" FontAttributes="Bold" TextColor="{StaticResource TextMutedDark}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Played}"
+                                             BindableLayout.ItemTemplate="{StaticResource OptionItemTemplate}" />
+                    </VerticalStackLayout>
+                </Border>
 
             </VerticalStackLayout>
         </ScrollView>
 
         <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="20,10,20,16">
             <Button Grid.Column="0" Text="LIMPIAR" Command="{Binding ClearAllCommand}"
-                    BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Primary}" />
+                    Background="{StaticResource SurfaceCardDark}" TextColor="{StaticResource OnSurfaceDark}" />
             <Button Grid.Column="1" Text="APLICAR" Command="{Binding ApplyCommand}" />
         </Grid>
 

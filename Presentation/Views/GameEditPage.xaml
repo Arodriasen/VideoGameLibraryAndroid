@@ -17,19 +17,22 @@
             <Button Text="ESCANEAR CÓDIGO DE BARRAS" Command="{Binding ScanCommand}"
                     IsVisible="{Binding IsNewGame}" Margin="0,0,0,4" />
             <Label Text="{Binding Barcode, StringFormat='Código: {0}'}" FontSize="12"
-                   TextColor="{StaticResource Gray500}" IsVisible="{Binding IsNewGame}" />
+                   TextColor="{StaticResource TextMutedDark}" IsVisible="{Binding IsNewGame}" />
 
             <!-- Mismos campos y mismo orden que el formulario del escritorio (GameEditDialog).
                  La lupa junto al título reintenta la búsqueda por nombre cuando el escaneo no
                  encontró nada (o para un alta sin escanear): mismo criterio que la lupa del
-                 escritorio junto al campo Título. -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-                <Entry Grid.Column="0" Placeholder="Título *" Text="{Binding Title}" />
-                <ImageButton Grid.Column="1" Source="icon_search.svg" Clicked="OnSearchByNameClicked"
-                             WidthRequest="44" HeightRequest="44" Padding="10"
-                             BackgroundColor="Transparent" VerticalOptions="Center"
-                             SemanticProperties.Description="Buscar por nombre" />
-            </Grid>
+                 escritorio junto al campo Título. Cada campo va en una tarjeta de vidrio
+                 (Style="{StaticResource GlassCard}"), parte del rediseño glassmorphism. -->
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                    <Entry Grid.Column="0" Placeholder="Título *" Text="{Binding Title}" />
+                    <ImageButton Grid.Column="1" Source="icon_search.svg" Clicked="OnSearchByNameClicked"
+                                 WidthRequest="44" HeightRequest="44" Padding="10"
+                                 BackgroundColor="Transparent" VerticalOptions="Center"
+                                 SemanticProperties.Description="Buscar por nombre" />
+                </Grid>
+            </Border>
             <!-- Autocompletar con valores ya usados en la colección: evita duplicados tontos por
                  mayúsculas o errores tipográficos ("Nintendo Switch" vs "nintendo switch") que
                  luego no coinciden entre sí en los filtros. MAUI no trae un control de
@@ -39,7 +42,9 @@
                  de la ViewModel directamente) porque el BindingContext de cada fila es el propio
                  string sugerido, no la página; mismo patrón ya usado en TrashPage para llegar al
                  ViewModel dueño desde dentro de un DataTemplate. -->
-            <Entry Placeholder="Plataforma" Text="{Binding Platform}" />
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Entry Placeholder="Plataforma" Text="{Binding Platform}" />
+            </Border>
             <CollectionView ItemsSource="{Binding PlatformSuggestions}" IsVisible="{Binding HasPlatformSuggestions}"
                              SelectionMode="None" HeightRequest="120" Margin="0,-6,0,0">
                 <CollectionView.ItemTemplate>
@@ -56,9 +61,13 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
-            <Entry Placeholder="Editorial" Text="{Binding Publisher}" />
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Entry Placeholder="Editorial" Text="{Binding Publisher}" />
+            </Border>
 
-            <Entry Placeholder="Género" Text="{Binding Genre}" />
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Entry Placeholder="Género" Text="{Binding Genre}" />
+            </Border>
             <CollectionView ItemsSource="{Binding GenreSuggestions}" IsVisible="{Binding HasGenreSuggestions}"
                              SelectionMode="None" HeightRequest="120" Margin="0,-6,0,0">
                 <CollectionView.ItemTemplate>
@@ -75,10 +84,14 @@
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
-            <Entry Placeholder="Etiquetas — libres, separadas por comas" Text="{Binding Tags}" />
-            <Entry Placeholder="Año" Text="{Binding YearText}" Keyboard="Numeric" />
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Entry Placeholder="Etiquetas — libres, separadas por comas" Text="{Binding Tags}" />
+            </Border>
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Entry Placeholder="Año" Text="{Binding YearText}" Keyboard="Numeric" />
+            </Border>
 
-            <Label Text="Puntuación" FontSize="12" TextColor="{StaticResource Gray500}" Margin="0,8,0,0" />
+            <Label Text="Puntuación" FontSize="12" TextColor="{StaticResource TextMutedDark}" Margin="0,8,0,0" />
             <HorizontalStackLayout Spacing="10">
                 <Label Text="★" FontSize="30" TextColor="{Binding Rating, Converter={StaticResource RatingToStarColor}, ConverterParameter=1}"
                        SemanticProperties.Description="Puntuar con 1 estrella">
@@ -122,7 +135,9 @@
                 <Label Text="Está en mi lista de deseos" VerticalOptions="Center" />
             </HorizontalStackLayout>
 
-            <Editor Placeholder="Notas personales" Text="{Binding Notes}" AutoSize="TextChanges" Margin="0,8,0,0" />
+            <Border Style="{StaticResource GlassCard}" Padding="14,4" Margin="0,8,0,0">
+                <Editor Placeholder="Notas personales" Text="{Binding Notes}" AutoSize="TextChanges" />
+            </Border>
 
             <Button Text="GUARDAR" Command="{Binding SaveCommand}" Margin="0,20,0,0"
                     IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}" />

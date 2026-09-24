@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Maui.ApplicationModel.DataTransfer;
 using Microsoft.Maui.Controls;
 using VideoGameLibraryAndroid.Application.Abstractions;
 using VideoGameLibraryAndroid.Domain.Entities;
@@ -71,6 +72,42 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
         [ObservableProperty]
         private GameSortOption sortOption = GameSortOption.TitleAsc;
 
+        // Selección múltiple para borrar/compartir en bloque. SelectedIds (no un simple contador)
+        // es la fuente de verdad -- por Id y no por instancia de GameCardItem, porque ApplyFilter
+        // reconstruye Games entero (Clear + Add) en cada búsqueda/filtro/orden, así que las
+        // instancias no sobreviven pero la selección debe hacerlo.
+        [ObservableProperty]
+        private bool isSelectionMode;
+
+        public HashSet<int> SelectedIds { get; } = new();
+
+        public int SelectedCount => SelectedIds.Count;
+        public bool HasSelection => SelectedCount > 0;
+
+        public string SelectionCountText => SelectedCount switch
+        {
+            0 => "Ninguno seleccionado",
+            1 => "1 seleccionado",
+            _ => $"{SelectedCount} seleccionados",
+        };
+
+        partial void OnIsSelectionModeChanged(bool value)
+        {
+            if (!value)
+            {
+                SelectedIds.Clear();
+                foreach (var card in Games) card.IsSelected = false;
+            }
+            NotifySelectionChanged();
+        }
+
+        private void NotifySelectionChanged()
+        {
+            OnPropertyChanged(nameof(SelectedCount));
+            OnPropertyChanged(nameof(HasSelection));
+            OnPropertyChanged(nameof(SelectionCountText));
+        }
+
         public string EmptyTitle => IsWishlistView ? "Tu lista de deseos está vacía" : "Tu colección está vacía";
         public string EmptySubtitle => IsWishlistView
             ? "Pulsa + para añadir un juego que quieras conseguir"
@@ -127,9 +164,10 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
         {
             OnPropertyChanged(nameof(EmptyTitle));
             OnPropertyChanged(nameof(EmptySubtitle));
-            // Cambiar de vista también limpia los filtros: las facetas de la colección y de la
-            // lista de deseos no tienen por qué coincidir, y arrastrar una selección que ya no
-            // aplica confundiría más que ayudaría.
+            // Cambiar de vista también limpia los filtros y la selección múltiple: las facetas
+            // de la colección y de la lista de deseos no tienen por qué coincidir, y arrastrar
+            // una selección que ya no aplica confundiría más que ayudaría.
+            IsSelectionMode = false;
             ClearAllFilters();
             ApplyFilter();
         }
@@ -185,7 +223,7 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
 
             Games.Clear();
             foreach (var game in ordered)
-                Games.Add(new GameCardItem(game));
+                Games.Add(new GameCardItem(game) { IsSelected = SelectedIds.Contains(game.Id) });
 
             IsEmpty = Games.Count == 0;
             HasActiveFilters = SelectedPlatforms.Count > 0 || SelectedGenres.Count > 0 || SelectedTags.Count > 0 ||
@@ -238,6 +276,75 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
         {
             if (item == null) return;
             await Shell.Current.GoToAsync($"{nameof(GameDetailPage)}?id={item.Id}");
+        }
+
+        [RelayCommand]
+        private void ToggleSelectionMode() => IsSelectionMode = !IsSelectionMode;
+
+        // Llamado desde MainPage.OnCardTapped cuando ya se está en modo selección: un toque
+        // marca/desmarca la tarjeta en vez de navegar a la ficha.
+        [RelayCommand]
+        private void ToggleItemSelection(GameCardItem? item)
+        {
+            if (item == null) return;
+
+            item.IsSelected = !item.IsSelected;
+            if (item.IsSelected) SelectedIds.Add(item.Id);
+            else SelectedIds.Remove(item.Id);
+
+            NotifySelectionChanged();
+        }
+
+        [RelayCommand]
+        private async Task ShareSelectedAsync()
+        {
+            if (SelectedIds.Count == 0) return;
+
+            var selectedGames = _allGames.Where(g => SelectedIds.Contains(g.Id)).ToList();
+            if (selectedGames.Count == 0) return;
+
+            // Mismo formato de texto que ShareAsync de GameDetailViewModel, pero una línea por
+            // juego -- Share.Default (Microsoft.Maui.ApplicationModel.DataTransfer, ya incluido
+            // en MAUI) solo admite texto, así que no hace falta componer ninguna imagen.
+            var lines = selectedGames.Select(g =>
+            {
+                var yearPart = g.Year.HasValue ? $" ({g.Year})" : string.Empty;
+                return $"• {g.Title} - {g.Platform}{yearPart}";
+            });
+            var text = $"Mi colección de juegos ({selectedGames.Count}):\n{string.Join("\n", lines)}";
+
+            await Share.Default.RequestAsync(new ShareTextRequest { Text = text, Title = "Mi colección de juegos" });
+        }
+
+        [RelayCommand]
+        private async Task DeleteSelectedAsync()
+        {
+            if (SelectedIds.Count == 0) return;
+
+            var count = SelectedIds.Count;
+            var confirm = await _dialogService.ShowConfirmAsync(
+                $"Se {(count == 1 ? "moverá 1 juego" : $"moverán {count} juegos")} a la papelera. Podrás recuperarlos durante 7 días.",
+                "Eliminar seleccionados");
+            if (!confirm) return;
+
+            IsBusy = true;
+            try
+            {
+                foreach (var id in SelectedIds.ToList())
+                    await _repository.DeleteAsync(id);
+
+                IsSelectionMode = false;
+                await LoadAsync();
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("Eliminar juegos seleccionados", ex);
+                await _dialogService.ShowErrorAsync($"No se han podido eliminar todos los juegos:\n{ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
     }
 }

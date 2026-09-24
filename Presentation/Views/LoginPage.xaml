@@ -12,8 +12,12 @@
             <Label Text="Inicia sesión para que tu cadena de conexión y tus claves de API viajen con tu cuenta, no solo con este dispositivo."
                    FontSize="13" Margin="0,0,0,12" />
 
-            <Entry Placeholder="Correo electrónico" Text="{Binding Email}" Keyboard="Email" />
-            <Entry Placeholder="Contraseña" Text="{Binding Password}" IsPassword="True" />
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Entry Placeholder="Correo electrónico" Text="{Binding Email}" Keyboard="Email" />
+            </Border>
+            <Border Style="{StaticResource GlassCard}" Padding="14,0">
+                <Entry Placeholder="Contraseña" Text="{Binding Password}" IsPassword="True" />
+            </Border>
 
             <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
                 <Switch IsToggled="{Binding RememberMe}" />

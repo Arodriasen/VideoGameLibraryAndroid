@@ -146,6 +146,13 @@ public partial class MainPage : ContentPage
     {
         if (sender is not Border { BindingContext: GameCardItem item } border) return;
 
+        // En modo selección un toque marca/desmarca la tarjeta en vez de navegar a la ficha.
+        if (_viewModel is { IsSelectionMode: true })
+        {
+            _viewModel.ToggleItemSelectionCommand.Execute(item);
+            return;
+        }
+
         if (border.FindByName("PressOverlay") is BoxView overlay)
         {
             overlay.Opacity = 0.3;
@@ -155,6 +162,55 @@ public partial class MainPage : ContentPage
 
         if (_viewModel != null)
             await _viewModel.SelectGameCommand.ExecuteAsync(item);
+    }
+
+    // Entrada a selección múltiple: pulsación larga sobre una tarjeta, sin icono en la barra.
+    // MAUI no trae gesto de pulsación larga de fábrica (ni TapGestureRecognizer ni
+    // PointerGestureRecognizer lo dan -- este último, como ya se documentó más arriba, nunca se
+    // dispara con el dedo en Android). Como el proyecto solo compila para net9.0-android (ver
+    // csproj), se usa la vista nativa directamente -- mismo criterio ya establecido en
+    // Infrastructure/Widgets/WidgetSnapshotService.cs -- en vez de añadir un paquete nuevo solo
+    // por este gesto.
+    //
+    // Diagnóstico con logcat en vivo: LongClickable=true + View.LongClick nunca se disparaba
+    // pese a llegar los MotionEvent (Down/Move/Up) a la vista nativa. Causa real: el TapGestureRecognizer
+    // de este mismo Border ya cuelga su propio OnTouchListener en la vista nativa, y ese listener
+    // devuelve "handled" en ACTION_DOWN -- eso hace que Android nunca llame al onTouchEvent() por
+    // defecto de la vista, que es donde vive el temporizador interno que dispara performLongClick().
+    // Con otro OnTouchListener puesto encima nunca se habría disparado tampoco (Android solo permite
+    // uno activo), así que en vez de pelear por ese hueco se usa un GestureDetector propio alimentado
+    // desde el evento Touch (que sí nos llega siempre, aunque venga marcado como manejado): el
+    // GestureDetector programa su propio long-press internamente en ACTION_DOWN, independiente de
+    // lo que devuelva OnDown, así que no le afecta que el evento ya esté "handled".
+    //
+    // HandlerChanged se dispara una vez por celda cuando CollectionView crea su vista nativa, no
+    // en cada reciclado al hacer scroll -- por eso basta suscribirse una sola vez aquí; el
+    // BindingContext se lee dentro del propio callback (no se captura de antemano), así que
+    // siempre refleja el juego que esa celda reciclada tenga en ese momento.
+    private void OnCardHandlerChanged(object? sender, System.EventArgs e)
+    {
+        if (sender is not Border border) return;
+        if (border.Handler?.PlatformView is not Android.Views.View nativeView) return;
+
+        var gestureDetector = new Android.Views.GestureDetector(nativeView.Context,
+            new LongPressListener(() =>
+            {
+                if (_viewModel == null || border.BindingContext is not GameCardItem item) return;
+
+                if (!_viewModel.IsSelectionMode)
+                    _viewModel.ToggleSelectionModeCommand.Execute(null);
+                _viewModel.ToggleItemSelectionCommand.Execute(item);
+            }));
+
+        nativeView.Touch += (_, args) =>
+        {
+            if (args.Event != null) gestureDetector.OnTouchEvent(args.Event);
+        };
+    }
+
+    private sealed class LongPressListener(System.Action onLongPress) : Android.Views.GestureDetector.SimpleOnGestureListener
+    {
+        public override void OnLongPress(Android.Views.MotionEvent e) => onLongPress();
     }
 
     // DisplayActionSheet necesita un Page -- por eso vive aquí y no en el ViewModel -- mismo

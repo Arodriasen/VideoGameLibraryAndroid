@@ -8,10 +8,12 @@
     <Grid>
         <scanner:CameraView x:Name="Scanner" OnDetectionFinished="OnDetectionFinished" />
 
-        <Label Text="Apunta a la cámara al código de barras de la caja"
-               TextColor="White" BackgroundColor="#88000000" FontSize="14"
-               HorizontalTextAlignment="Center" Padding="12"
-               HorizontalOptions="Fill" VerticalOptions="End" Margin="0,0,0,40" />
+        <Border StrokeShape="RoundRectangle 14" Stroke="{StaticResource SurfaceLineDark}" StrokeThickness="1"
+                BackgroundColor="#B3000000" Padding="16,12"
+                HorizontalOptions="Fill" VerticalOptions="End" Margin="16,0,16,40">
+            <Label Text="Apunta a la cámara al código de barras de la caja"
+                   TextColor="White" FontSize="14" HorizontalTextAlignment="Center" />
+        </Border>
     </Grid>
 
 </ContentPage>

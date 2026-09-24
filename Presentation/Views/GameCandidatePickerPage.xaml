@@ -27,7 +27,7 @@
                                     <VisualState x:Name="Normal" />
                                     <VisualState x:Name="Pressed">
                                         <VisualState.Setters>
-                                            <Setter Property="BackgroundColor" Value="{StaticResource Secondary}" />
+                                            <Setter Property="BackgroundColor" Value="#26673AB7" />
                                         </VisualState.Setters>
                                     </VisualState>
                                 </VisualStateGroup>
@@ -61,7 +61,7 @@
         </CollectionView>
 
         <Button Grid.Row="2" Text="CANCELAR" Clicked="OnCancelClicked" Margin="20,10,20,16"
-                BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Primary}" />
+                Background="{StaticResource SurfaceCardDark}" TextColor="{StaticResource OnSurfaceDark}" />
 
     </Grid>
 

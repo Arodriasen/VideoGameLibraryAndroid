@@ -11,8 +11,13 @@
          igualmente (nombre de la app en el selector de tareas de Android, accesibilidad). -->
     <Shell.TitleView>
         <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-            <Image Source="app_logo.svg" HeightRequest="30" WidthRequest="30" />
-            <Label Text="Mi Colección" FontSize="19" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+            <!-- app_logo.svg es blanco (pensado para ir sobre el morado de marca), así que
+                 aquí lleva su propio fondo morado en vez de ir suelto sobre la barra clara. -->
+            <Border StrokeShape="RoundRectangle 8" StrokeThickness="0" BackgroundColor="{StaticResource Primary}"
+                    HeightRequest="30" WidthRequest="30" Padding="5">
+                <Image Source="app_logo.svg" />
+            </Border>
+            <Label Text="Mi Colección" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceDark}" VerticalOptions="Center" />
         </HorizontalStackLayout>
     </Shell.TitleView>
 
@@ -43,33 +48,39 @@
         <!-- Capa de contenido: la colección real, oculta hasta que ConnectingLayer termina -->
         <Grid x:Name="ContentLayer" IsVisible="False" RowDefinitions="Auto,Auto,*">
 
-            <!-- Buscador + filtro + orden. Los dos ImageButton pasan de 34 a 48 px: 34 estaba
-                 por debajo del mínimo táctil de Android (48 dp) y se fallaba el toque. -->
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="4,0,8,0" VerticalOptions="Center">
-                <SearchBar Grid.Column="0" Placeholder="Buscar por título, plataforma o código de barras..."
-                           Text="{Binding SearchText}" />
+            <!-- Buscador + filtro + orden, ahora en contenedores de vidrio (rediseño
+                 glassmorphism): la barra y los dos botones circulares llevan
+                 Style="{StaticResource GlassCard}" para leerse como superficies
+                 translúcidas flotando sobre el fondo con degradado. -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="8,8,8,0" VerticalOptions="Center">
+                <Border Grid.Column="0" Style="{StaticResource GlassCard}" StrokeShape="RoundRectangle 16" Padding="4,0">
+                    <SearchBar Placeholder="Buscar por título, plataforma o código de barras..."
+                               Text="{Binding SearchText}" />
+                </Border>
 
-                <!-- Filtro/orden: solo el icono, sin círculo de fondo (mismo criterio que el
-                     escritorio, PackIcon "FilterVariant"/"ImportExport" a secas sobre la barra).
-                     Un puntito del morado de marca avisa si hay algún filtro aplicado. Border en
-                     vez de BoxView.CornerRadius, que en Android dejaba una sombra cuadrada detrás
-                     del círculo por su elevación por defecto. -->
-                <Grid Grid.Column="1" WidthRequest="48" HeightRequest="48">
-                    <ImageButton Source="icon_filter.svg" Command="{Binding OpenFiltersCommand}"
+                <!-- Un puntito del morado de marca avisa si hay algún filtro aplicado. -->
+                <Border Grid.Column="1" Style="{StaticResource GlassCard}" StrokeShape="RoundRectangle 24"
+                        WidthRequest="48" HeightRequest="48" Padding="0">
+                    <Grid>
+                        <ImageButton Source="icon_filter.svg" Command="{Binding OpenFiltersCommand}"
+                                     WidthRequest="48" HeightRequest="48" Padding="12"
+                                     BackgroundColor="Transparent"
+                                     SemanticProperties.Description="Filtros" />
+                        <Border IsVisible="{Binding HasActiveFilters}" BackgroundColor="{StaticResource Primary}"
+                                StrokeShape="RoundRectangle 4" Stroke="White" StrokeThickness="1.5"
+                                WidthRequest="8" HeightRequest="8"
+                                HorizontalOptions="End" VerticalOptions="Start" Margin="0,9,9,0"
+                                InputTransparent="True" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource GlassCard}" StrokeShape="RoundRectangle 24"
+                        WidthRequest="48" HeightRequest="48" Padding="0">
+                    <ImageButton Source="icon_sort.svg" Clicked="OnSortClicked"
                                  WidthRequest="48" HeightRequest="48" Padding="12"
                                  BackgroundColor="Transparent"
-                                 SemanticProperties.Description="Filtros" />
-                    <Border IsVisible="{Binding HasActiveFilters}" BackgroundColor="{StaticResource Primary}"
-                            StrokeShape="RoundRectangle 4" Stroke="White" StrokeThickness="1.5"
-                            WidthRequest="8" HeightRequest="8"
-                            HorizontalOptions="End" VerticalOptions="Start" Margin="0,9,9,0"
-                            InputTransparent="True" />
-                </Grid>
-
-                <ImageButton Grid.Column="2" Source="icon_sort.svg" Clicked="OnSortClicked"
-                             WidthRequest="48" HeightRequest="48" Padding="12"
-                             BackgroundColor="Transparent"
-                             SemanticProperties.Description="Ordenar" />
+                                 SemanticProperties.Description="Ordenar" />
+                </Border>
             </Grid>
 
             <!-- Selector colección / deseados.
@@ -80,9 +91,9 @@
                  Mismos comandos y CommandParameter que antes, así que el ViewModel no cambia. -->
             <Border Grid.Row="1" Margin="12,14,12,8" Padding="3"
                     StrokeShape="RoundRectangle 10"
-                    Stroke="{AppThemeBinding Light={StaticResource SurfaceLineLight}, Dark={StaticResource SurfaceLineDark}}"
+                    Stroke="{StaticResource SurfaceLineDark}"
                     StrokeThickness="1"
-                    BackgroundColor="Transparent">
+                    BackgroundColor="{StaticResource SurfaceCardDark}">
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="3">
 
                     <!-- Colección -->
@@ -93,10 +104,10 @@
                         </Border.GestureRecognizers>
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                <Setter Property="Background" Value="{StaticResource AccentGradientBrush}" />
                                 <Style.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsWishlistView}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="Transparent" />
+                                        <Setter Property="Background" Value="Transparent" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -108,7 +119,7 @@
                                     <Setter Property="FontAttributes" Value="Bold" />
                                     <Style.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsWishlistView}" Value="True">
-                                            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                                            <Setter Property="TextColor" Value="{StaticResource TextMutedDark}" />
                                             <Setter Property="FontAttributes" Value="None" />
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -132,10 +143,10 @@
                         </Border.GestureRecognizers>
                         <Border.Style>
                             <Style TargetType="Border">
-                                <Setter Property="BackgroundColor" Value="Transparent" />
+                                <Setter Property="Background" Value="Transparent" />
                                 <Style.Triggers>
                                     <DataTrigger TargetType="Border" Binding="{Binding IsWishlistView}" Value="True">
-                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                        <Setter Property="Background" Value="{StaticResource AccentGradientBrush}" />
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -143,7 +154,7 @@
                         <Label HorizontalOptions="Center" VerticalOptions="Center" FontSize="14" InputTransparent="True">
                             <Label.Style>
                                 <Style TargetType="Label">
-                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}" />
+                                    <Setter Property="TextColor" Value="{StaticResource TextMutedDark}" />
                                     <Setter Property="FontAttributes" Value="None" />
                                     <Style.Triggers>
                                         <DataTrigger TargetType="Label" Binding="{Binding IsWishlistView}" Value="True">
@@ -184,8 +195,11 @@
                         <!-- El emoji 🎮 a 60 px se sustituye por el logo de la app: mismo hueco,
                              pero sin depender de la fuente de emoji del sistema. -->
                         <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Padding="30" Spacing="10">
-                            <Image Source="app_logo.svg" HeightRequest="64" WidthRequest="64" Opacity="0.5"
-                                   HorizontalOptions="Center" />
+                            <Border StrokeShape="RoundRectangle 45" StrokeThickness="0" BackgroundColor="#1F673AB7"
+                                    HeightRequest="90" WidthRequest="90" Padding="0" HorizontalOptions="Center">
+                                <Image Source="app_logo.svg" HeightRequest="48" WidthRequest="48" Opacity="0.7"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
                             <Label Text="{Binding EmptyTitle}" FontSize="16" HorizontalTextAlignment="Center" />
                             <Label Text="{Binding EmptySubtitle}" FontSize="13"
                                    TextColor="{AppThemeBinding Light={StaticResource TextMutedLight}, Dark={StaticResource TextMutedDark}}"
@@ -203,9 +217,20 @@
                                  así que se quita del todo; solo el borde fino de 1px, la tarjeta encajada
                                  justa a la carátula. -->
                             <Border Margin="8" Padding="0" StrokeShape="RoundRectangle 12"
-                                    Stroke="{AppThemeBinding Light={StaticResource SurfaceLineLight}, Dark={StaticResource SurfaceLineDark}}"
-                                    StrokeThickness="1"
+                                    HandlerChanged="OnCardHandlerChanged"
                                     SemanticProperties.Description="{Binding Title}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Stroke" Value="{StaticResource SurfaceLineDark}" />
+                                        <Setter Property="StrokeThickness" Value="1" />
+                                        <Style.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                <Setter Property="StrokeThickness" Value="2.5" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <!-- Ningún VisualState de MAUI puede tocar el resaltado nativo de Android
                                      (ver nota en el CollectionView de arriba); en vez de perseguir un
                                      estado nativo, OnCardTapped enciende y apaga PressOverlay a mano
@@ -239,6 +264,58 @@
                                                 <GradientStop Color="#DE000000" Offset="1.0" />
                                             </LinearGradientBrush>
                                         </Border.Background>
+                                    </Border>
+
+                                    <!-- Insignia de estado: punto de color + texto, esquina superior izquierda.
+                                         Solo en la vista Colección (ShowStatusBadge = !IsWishlist); en Deseados
+                                         la pestaña ya deja claro qué es cada tarjeta y sobraría. -->
+                                    <Border IsVisible="{Binding ShowStatusBadge}"
+                                            HorizontalOptions="Start" VerticalOptions="Start" Margin="8"
+                                            BackgroundColor="{StaticResource StatusBadgeBackground}"
+                                            StrokeShape="RoundRectangle 8" StrokeThickness="0" Padding="7,4">
+                                        <HorizontalStackLayout Spacing="4">
+                                            <Ellipse WidthRequest="7" HeightRequest="7" VerticalOptions="Center">
+                                                <Ellipse.Fill>
+                                                    <SolidColorBrush Color="{StaticResource StatusPending}" />
+                                                </Ellipse.Fill>
+                                                <Ellipse.Style>
+                                                    <Style TargetType="Ellipse">
+                                                        <Style.Triggers>
+                                                            <DataTrigger TargetType="Ellipse" Binding="{Binding Played}" Value="True">
+                                                                <Setter Property="Fill" Value="{StaticResource StatusPlayed}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Ellipse.Style>
+                                            </Ellipse>
+                                            <Label Text="{Binding StatusText}" FontSize="10" FontAttributes="Bold"
+                                                   TextColor="{StaticResource OnCover}" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+                                    </Border>
+
+                                    <!-- Insignia de selección: esquina superior derecha, solo visible en modo
+                                     selección (se entra con una pulsación larga sobre cualquier tarjeta,
+                                     ver OnCardHandlerChanged en el code-behind). Círculo vacío con borde
+                                     blanco si no está marcada, círculo morado con check si sí. -->
+                                    <Border IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsSelectionMode}"
+                                            HorizontalOptions="End" VerticalOptions="Start" Margin="8"
+                                            WidthRequest="26" HeightRequest="26" Padding="0"
+                                            StrokeShape="RoundRectangle 13" StrokeThickness="2">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="BackgroundColor" Value="#59000000" />
+                                                <Setter Property="Stroke" Value="White" />
+                                                <Style.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Image Source="icon_check.svg" WidthRequest="14" HeightRequest="14"
+                                               HorizontalOptions="Center" VerticalOptions="Center"
+                                               IsVisible="{Binding IsSelected}" />
                                     </Border>
 
                                     <!-- Overlay superior de "toque": encima de todo, invisible en reposo.
@@ -282,13 +359,43 @@
             </RefreshView>
 
             <!-- Botón flotante "Añadir": círculo con "+" a secas, sin texto; 56 px de alto/ancho,
-                 por encima del mínimo táctil de Android (48 dp). -->
+                 por encima del mínimo táctil de Android (48 dp). Oculto en modo selección: la
+                 barra de acciones de abajo ocupa su sitio. -->
             <Button Grid.Row="2" Text="+" FontSize="26" FontAttributes="Bold"
                     HeightRequest="56" WidthRequest="56" Padding="0"
                     CornerRadius="28" BackgroundColor="{StaticResource Primary}" TextColor="White"
                     HorizontalOptions="End" VerticalOptions="End" Margin="20"
                     Command="{Binding AddCommand}"
+                    IsVisible="{Binding IsSelectionMode, Converter={StaticResource InvertedBoolConverter}}"
                     SemanticProperties.Description="Añadir juego" />
+
+            <!-- Barra de acciones de selección múltiple: cuenta + compartir + eliminar + cancelar.
+                 Mismo Style="{StaticResource GlassCard}" que el resto de superficies flotantes. -->
+            <Border Grid.Row="2" IsVisible="{Binding IsSelectionMode}"
+                    Style="{StaticResource GlassCard}" StrokeShape="RoundRectangle 18"
+                    HorizontalOptions="Fill" VerticalOptions="End" Margin="16,0,16,20" Padding="16,8">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                    <Label Grid.Column="0" Text="{Binding SelectionCountText}" VerticalOptions="Center"
+                           FontSize="13" FontAttributes="Bold" TextColor="{StaticResource OnSurfaceDark}" />
+
+                    <ImageButton Grid.Column="1" Source="icon_share.svg" Command="{Binding ShareSelectedCommand}"
+                                 IsEnabled="{Binding HasSelection}"
+                                 WidthRequest="44" HeightRequest="44" Padding="11"
+                                 BackgroundColor="Transparent"
+                                 SemanticProperties.Description="Compartir selección" />
+
+                    <ImageButton Grid.Column="2" Source="icon_trash_red.svg" Command="{Binding DeleteSelectedCommand}"
+                                 IsEnabled="{Binding HasSelection}"
+                                 WidthRequest="44" HeightRequest="44" Padding="11"
+                                 BackgroundColor="Transparent"
+                                 SemanticProperties.Description="Eliminar selección" />
+
+                    <ImageButton Grid.Column="3" Source="icon_close.svg" Command="{Binding ToggleSelectionModeCommand}"
+                                 WidthRequest="44" HeightRequest="44" Padding="12"
+                                 BackgroundColor="Transparent"
+                                 SemanticProperties.Description="Cancelar selección" />
+                </Grid>
+            </Border>
         </Grid>
 
     </Grid>

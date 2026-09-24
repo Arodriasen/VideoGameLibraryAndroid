@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Controls;
 using VideoGameLibraryAndroid.Domain.Entities;
 
@@ -8,8 +9,14 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
     // Envuelve un Game para la tarjeta de la lista -- lógica de presentación (portada como
     // ImageSource, texto de estrellas) que no pertenece al Domain, mismo criterio que
     // CardVisibleTags/GameViewModel en el escritorio.
-    public class GameCardItem
+    // ObservableObject (no una clase plana) solo por IsSelected: es la única propiedad que
+    // cambia después de construir la tarjeta (selección múltiple), el resto se fija una vez
+    // en el constructor y no necesita notificar nada.
+    public partial class GameCardItem : ObservableObject
     {
+        [ObservableProperty]
+        private bool isSelected;
+
         public int Id { get; }
         public string Title { get; }
         public string Platform { get; }
@@ -24,6 +31,12 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
         public ImageSource? CoverImageSource { get; }
         public bool HasCover => CoverImageSource != null;
 
+        // Insignia de estado sobre la carátula: solo tiene sentido en la vista Colección
+        // (en Deseados todos los elementos son wishlist, la pestaña ya lo deja claro).
+        public bool Played { get; }
+        public bool ShowStatusBadge { get; }
+        public string StatusText => Played ? "Jugado" : "Pendiente";
+
         public GameCardItem(Game game)
         {
             Id = game.Id;
@@ -31,6 +44,8 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
             Platform = game.Platform;
             YearText = game.Year?.ToString() ?? string.Empty;
             Rating = game.Rating;
+            Played = game.Played;
+            ShowStatusBadge = !game.IsWishlist;
             CoverImageSource = BuildCoverSource(game);
         }
 
