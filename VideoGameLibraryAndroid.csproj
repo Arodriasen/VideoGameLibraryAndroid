@@ -26,12 +26,12 @@
 		<ApplicationId>com.arodriasen.videogamelibrary</ApplicationId>
 
 		<!-- Versions -->
-		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
 		<!-- Versión del ensamblado que compara UpdateCheckService contra el tag de la última
 		     release de GitHub (formato "vX.Y.Z"); sin esto, Assembly.GetName().Version cae al
 		     valor por defecto del SDK y las comparaciones de versión no significan nada. -->
-		<Version>1.0.0</Version>
+		<Version>1.1.0</Version>
 
 		<!-- Firma de Release con una clave propia (release.keystore, generada una vez y fuera del
 		     repo; ver .gitignore) en vez del debug.keystore compartido del SDK que usa .NET
