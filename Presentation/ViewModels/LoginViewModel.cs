@@ -54,11 +54,25 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
                 await _accountService.SignInAsync(Email.Trim(), Password);
                 await ResolveAfterLoginAsync();
             }
+            catch (InvalidCredentialsException)
+            {
+                // Error del usuario, no de la app: no se registra
+                await _dialogService.ShowErrorAsync(
+                    "Correo o contraseña incorrectos. Si no la recuerdas, usa \"¿Olvidaste tu contraseña?\".",
+                    "Imposible iniciar sesión");
+            }
+            catch (EmailNotConfirmedException)
+            {
+                await _dialogService.ShowWarningAsync(
+                    "Tu cuenta todavía no está confirmada. Revisa tu correo (también la carpeta de spam) y pulsa el enlace de confirmación.",
+                    "Imposible iniciar sesión");
+            }
             catch (Exception ex)
             {
+                // Servicio caído, sin conexión, sin respuesta a tiempo o cualquier otro fallo: el
+                // detalle técnico va al registro de errores, el usuario solo necesita saber que reintente
                 LoggingService.LogError("Iniciar sesión", ex);
-                await _dialogService.ShowErrorAsync(
-                    $"No se ha podido iniciar sesión. Revisa tu correo y contraseña:\n{ex.Message}");
+                await _dialogService.ShowErrorAsync("Imposible iniciar sesión, reinténtelo más tarde.", "Imposible iniciar sesión");
             }
             finally
             {
@@ -85,8 +99,14 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
 
                 await ResolveAfterLoginAsync();
             }
+            catch (AccountServiceUnavailableException ex)
+            {
+                LoggingService.LogError("Crear cuenta", ex);
+                await _dialogService.ShowErrorAsync("Imposible crear la cuenta, reinténtelo más tarde.", "Imposible crear la cuenta");
+            }
             catch (Exception ex)
             {
+                // Aquí el mensaje de Supabase sí es útil (p. ej. "ya existe una cuenta con ese correo")
                 LoggingService.LogError("Crear cuenta", ex);
                 await _dialogService.ShowErrorAsync($"No se ha podido crear la cuenta:\n{ex.Message}");
             }
@@ -121,7 +141,21 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
             else
                 App.ClearRememberedLogin();
 
-            var remote = await _accountService.GetSettingsAsync();
+            UserSettings? remote;
+            try
+            {
+                remote = await _accountService.GetSettingsAsync();
+            }
+            catch (Exception ex)
+            {
+                // No se sabe qué tiene la cuenta: NO se ofrece subir la configuración local (podría
+                // pisar la de la cuenta). Se sigue con la de este dispositivo; MainPage vuelve a
+                // intentar leer la de la cuenta al retomar el arranque.
+                LoggingService.LogError("Recuperar ajustes de la cuenta tras iniciar sesión", ex);
+                await Shell.Current.GoToAsync($"//{nameof(MainPage)}");
+                return;
+            }
+
             if (remote == null || string.IsNullOrEmpty(remote.ConnectionString))
             {
                 var local = await App.LoadConfigAsync();

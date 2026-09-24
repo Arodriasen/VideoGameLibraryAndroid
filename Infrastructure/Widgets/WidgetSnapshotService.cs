@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Android.Content;
 using Newtonsoft.Json;
 using VideoGameLibraryAndroid.Domain.Entities;
@@ -26,8 +27,8 @@ namespace VideoGameLibraryAndroid.Infrastructure.Widgets
         public const string KeyPlayedPercent = "played_percent";
 
         // Unos pocos candidatos bastan -- es lo que se puede rotar con el botón 🔀 del widget sin
-        // volver a tocar Neon, y cachear la portada de cada uno ya es una descarga hecha (no una
-        // nueva) porque GetAllAsync() ya trae CoverData.
+        // volver a tocar Neon. La lista de la app ya no trae portadas (son lo lento de leer en
+        // Neon), así que se piden solo las de estos pocos candidatos.
         private const int MaxCandidates = 5;
 
         public class Candidate
@@ -41,7 +42,8 @@ namespace VideoGameLibraryAndroid.Infrastructure.Widgets
         public static string CoversDirectory =>
             Path.Combine(FileSystem.AppDataDirectory, "widget_covers");
 
-        public static void Update(List<Game> allGames)
+        // fetchCovers: pide a la base de datos las portadas de los ids indicados (IGameRepository.GetCoversAsync)
+        public static async Task UpdateAsync(List<Game> allGames, Func<IReadOnlyCollection<int>, Task<Dictionary<int, byte[]>>> fetchCovers)
         {
             try
             {
@@ -60,6 +62,10 @@ namespace VideoGameLibraryAndroid.Infrastructure.Widgets
                 var random = new Random();
                 var picks = backlog.OrderBy(_ => random.Next()).Take(MaxCandidates).ToList();
 
+                // Las que ya vengan en memoria se usan tal cual; el resto se pide de una vez
+                var missing = picks.Where(g => g.CoverData is not { Length: > 0 }).Select(g => g.Id).ToList();
+                var fetched = missing.Count > 0 ? await fetchCovers(missing) : new Dictionary<int, byte[]>();
+
                 var candidates = new List<Candidate>();
                 foreach (var game in picks)
                 {
@@ -71,8 +77,9 @@ namespace VideoGameLibraryAndroid.Infrastructure.Widgets
                         YearText = game.Year?.ToString() ?? string.Empty
                     });
 
-                    if (game.CoverData is { Length: > 0 })
-                        File.WriteAllBytes(Path.Combine(CoversDirectory, $"{game.Id}.png"), game.CoverData);
+                    var cover = game.CoverData is { Length: > 0 } ? game.CoverData : fetched.GetValueOrDefault(game.Id);
+                    if (cover is { Length: > 0 })
+                        File.WriteAllBytes(Path.Combine(CoversDirectory, $"{game.Id}.png"), cover);
                 }
 
                 // Totalmente cualificado a propósito: "Application" sin cualificar resolvería

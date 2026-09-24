@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -136,21 +137,86 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
         public async Task LoadAsync()
         {
             IsBusy = true;
+            Dictionary<int, int> coverSizes;
             try
             {
-                _allGames = await _repository.GetAllAsync();
+                // Primero todo menos las portadas (medio segundo aunque Neon esté dormido): la lista
+                // aparece enseguida, con la portada de CoverUrl si la hay, y las guardadas se van
+                // rellenando después (LoadMissingCoversAsync).
+                _allGames = await _repository.GetAllWithoutCoversAsync();
+                coverSizes = await _repository.GetCoverSizesAsync();
+
+                // Portadas ya cargadas en esta sesión: se reutilizan si no han cambiado de tamaño
+                // (si cambia, es que se editó la portada y hay que volver a pedirla)
+                foreach (var game in _allGames)
+                    if (_coverCache.TryGetValue(game.Id, out var cached) && coverSizes.GetValueOrDefault(game.Id) == cached.Length)
+                        game.CoverData = cached;
+
                 ApplyFilter();
-                WidgetSnapshotService.Update(_allGames);
             }
             catch (Exception ex)
             {
                 LoggingService.LogError("Cargar la colección", ex);
                 await _dialogService.ShowErrorAsync($"No se ha podido cargar la colección:\n{ex.Message}");
+                return;
             }
             finally
             {
                 IsBusy = false;
                 IsRefreshing = false;
+            }
+
+            _ = WidgetSnapshotService.UpdateAsync(_allGames, _repository.GetCoversAsync);
+            StartLoadingMissingCovers(coverSizes);
+        }
+
+        // ── Portadas en segundo plano ──────────────────────────────────────────────────────
+        // Se piden por lotes pequeños, empezando por las tarjetas que se ven: van apareciendo poco
+        // a poco y cualquier otra operación con la base de datos solo espera, como mucho, a que
+        // termine el lote en curso (el repositorio atiende una operación cada vez). Se guardan en
+        // memoria durante la sesión; una recarga cancela la tanda anterior.
+        private const int CoverBatchSize = 12;
+        private readonly Dictionary<int, byte[]> _coverCache = new();
+        private CancellationTokenSource? _coverLoadCts;
+
+        private void StartLoadingMissingCovers(Dictionary<int, int> coverSizes)
+        {
+            _coverLoadCts?.Cancel();
+            var cts = new CancellationTokenSource();
+            _coverLoadCts = cts;
+            _ = LoadMissingCoversAsync(coverSizes, cts.Token);
+        }
+
+        private async Task LoadMissingCoversAsync(Dictionary<int, int> coverSizes, CancellationToken ct)
+        {
+            var missing = Games.Select(g => g.Id)
+                .Concat(_allGames.Select(g => g.Id))
+                .Distinct()
+                .Where(id => coverSizes.ContainsKey(id) && _allGames.First(g => g.Id == id).CoverData == null)
+                .ToList();
+
+            try
+            {
+                for (int i = 0; i < missing.Count; i += CoverBatchSize)
+                {
+                    if (ct.IsCancellationRequested) return;
+
+                    var covers = await _repository.GetCoversAsync(missing.Skip(i).Take(CoverBatchSize).ToList());
+                    if (ct.IsCancellationRequested) return;
+
+                    foreach (var (id, cover) in covers)
+                    {
+                        _coverCache[id] = cover;
+                        var game = _allGames.FirstOrDefault(g => g.Id == id);
+                        if (game != null) game.CoverData = cover;
+                        Games.FirstOrDefault(c => c.Id == id)?.ApplyCover(cover);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Sin portadas guardadas se puede seguir usando la app (quedan las de CoverUrl)
+                LoggingService.LogError("Cargar portadas en segundo plano", ex);
             }
         }
 

@@ -113,8 +113,9 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
         public async Task LoadAsync()
         {
             // Se consulta siempre (alta o edición): hace falta la colección completa para las
-            // sugerencias de Plataforma/Género, no solo para rellenar un juego ya existente.
-            var games = await _repository.GetAllAsync();
+            // sugerencias de Plataforma/Género -- pero sin portadas, que aquí no se usan y son lo
+            // lento de leer en Neon. El juego que se edita se pide aparte, completo (ver abajo).
+            var games = await _repository.GetAllWithoutCoversAsync();
             _knownPlatforms = games.Select(g => g.Platform)
                 .Where(p => !string.IsNullOrWhiteSpace(p))
                 .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p => p).ToList();
@@ -127,7 +128,9 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
                 return;
             }
 
-            _existingGame = games.FirstOrDefault(g => g.Id == GameId);
+            // Completo, con portada: es la instancia que se guarda después (UpdateAsync sobrescribe
+            // la fila entera), así que sin la portada la borraría
+            _existingGame = await _repository.GetByIdAsync(GameId.Value);
             if (_existingGame == null) return;
 
             Title = _existingGame.Title;

@@ -203,5 +203,70 @@ namespace VideoGameLibraryAndroid.Tests
             await _repo.SetCollectionNameAsync("Renombrada");
             Assert.Equal("Renombrada", await _repo.GetCollectionNameAsync());
         }
+
+        // La lista principal se carga sin portadas (lo lento de leer en Neon) y las portadas aparte
+        [Fact]
+        public async Task GetAllWithoutCoversAsync_trae_todo_menos_las_portadas_y_se_piden_aparte()
+        {
+            var conPortada = NewGame("Con portada", barcode: "111");
+            conPortada.CoverData = new byte[] { 1, 2, 3 };
+            conPortada.Rating = 4;
+            var sinPortada = NewGame("Sin portada", barcode: "222");
+            var borrado = NewGame("Borrado", barcode: "333");
+            borrado.CoverData = new byte[] { 9 };
+            await _repo.AddAsync(conPortada);
+            await _repo.AddAsync(sinPortada);
+            await _repo.AddAsync(borrado);
+            await _repo.DeleteAsync(borrado.Id);
+
+            var lista = await _repo.GetAllWithoutCoversAsync();
+            Assert.Equal(new[] { "Con portada", "Sin portada" }, lista.Select(g => g.Title));
+            Assert.All(lista, g => Assert.Null(g.CoverData));
+            Assert.Equal(4, lista.Single(g => g.Title == "Con portada").Rating); // el resto de campos, sí
+
+            // Tamaño de cada portada, para saber cuáles pedir y si una ya cargada ha cambiado
+            Assert.Equal(new Dictionary<int, int> { [conPortada.Id] = 3 }, await _repo.GetCoverSizesAsync());
+
+            var portadas = await _repo.GetCoversAsync(new[] { conPortada.Id, sinPortada.Id });
+            Assert.Equal(new byte[] { 1, 2, 3 }, Assert.Single(portadas).Value);
+        }
+
+        // La ficha y la edición piden solo su juego, completo: es la instancia que luego se guarda,
+        // así que tiene que traer la portada o UpdateAsync la borraría
+        [Fact]
+        public async Task GetByIdAsync_trae_el_juego_completo_con_portada_y_no_los_de_la_papelera()
+        {
+            var game = NewGame("Zelda", barcode: "111");
+            game.CoverData = new byte[] { 4, 5 };
+            await _repo.AddAsync(game);
+
+            var found = await _repo.GetByIdAsync(game.Id);
+            Assert.Equal(new byte[] { 4, 5 }, found!.CoverData);
+
+            found.Played = true;
+            await _repo.UpdateAsync(found);
+            Assert.Equal(new byte[] { 4, 5 }, (await _repo.GetByIdAsync(game.Id))!.CoverData);
+
+            await _repo.DeleteAsync(game.Id);
+            Assert.Null(await _repo.GetByIdAsync(game.Id));
+        }
+
+        // Las portadas se cargan en segundo plano mientras el usuario abre fichas, etc.: las
+        // operaciones simultáneas deben esperar su turno en vez de fallar con "A second operation
+        // was started on this context instance"
+        [Fact]
+        public async Task Operaciones_simultaneas_no_fallan_por_compartir_el_DbContext()
+        {
+            var game = NewGame("Zelda", barcode: "111");
+            game.CoverData = new byte[] { 1 };
+            await _repo.AddAsync(game);
+
+            var tasks = Enumerable.Range(0, 10)
+                .Select(i => i % 2 == 0 ? (Task)_repo.GetCoversAsync(new[] { game.Id }) : _repo.GetByIdAsync(game.Id))
+                .ToList();
+            await Task.WhenAll(tasks);
+
+            Assert.Single(await _repo.GetAllWithoutCoversAsync());
+        }
     }
 }

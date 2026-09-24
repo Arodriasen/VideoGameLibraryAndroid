@@ -91,8 +91,9 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
 
         public async Task LoadAsync()
         {
-            var games = await _repository.GetAllAsync();
-            var game = games.FirstOrDefault(g => g.Id == GameId);
+            // Solo este juego (con su portada), no la colección entera: con Neon dormido, traer
+            // todas las portadas para quedarse con una tardaba casi un minuto
+            var game = await _repository.GetByIdAsync(GameId);
             if (game == null) return;
 
             _game = game;

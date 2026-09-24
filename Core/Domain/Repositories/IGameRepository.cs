@@ -23,6 +23,15 @@ namespace VideoGameLibraryAndroid.Domain.Repositories
         Task SetCollectionNameAsync(string name);
 
         Task<List<Game>> GetAllAsync();
+
+        // Las portadas son lo único pesado de leer (en Neon, con la base "dormida", tardan casi un
+        // minuto en total frente a medio segundo del resto): la lista se carga sin ellas y las
+        // portadas llegan después, por lotes. La ficha y la edición piden solo su juego (GetByIdAsync).
+        Task<List<Game>> GetAllWithoutCoversAsync();
+        Task<Dictionary<int, int>> GetCoverSizesAsync();
+        Task<Dictionary<int, byte[]>> GetCoversAsync(IReadOnlyCollection<int> ids);
+        Task<Game?> GetByIdAsync(int id);
+
         Task<Game?> GetByBarcodeAsync(string barcode);
         Task AddAsync(Game game);
         Task UpdateAsync(Game game);

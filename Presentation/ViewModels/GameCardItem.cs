@@ -28,8 +28,17 @@ namespace VideoGameLibraryAndroid.Presentation.ViewModels
         public string RatingText => Rating > 0 ? $"{Rating},0" : string.Empty;
         public bool HasRating => Rating > 0;
 
-        public ImageSource? CoverImageSource { get; }
+        // Observable porque la lista se carga sin las portadas guardadas (lo lento de leer en Neon):
+        // la tarjeta empieza con la portada de CoverUrl, si hay, y ApplyCover la sustituye por la
+        // guardada cuando llega en segundo plano (ver MainViewModel.LoadMissingCoversAsync).
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasCover))]
+        private ImageSource? coverImageSource;
+
         public bool HasCover => CoverImageSource != null;
+
+        public void ApplyCover(byte[] coverData) =>
+            CoverImageSource = ImageSource.FromStream(() => new MemoryStream(coverData));
 
         // Insignia de estado sobre la carátula: solo tiene sentido en la vista Colección
         // (en Deseados todos los elementos son wishlist, la pestaña ya lo deja claro).
