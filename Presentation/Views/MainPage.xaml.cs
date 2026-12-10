@@ -167,7 +167,7 @@ public partial class MainPage : ContentPage
     // Entrada a selección múltiple: pulsación larga sobre una tarjeta, sin icono en la barra.
     // MAUI no trae gesto de pulsación larga de fábrica (ni TapGestureRecognizer ni
     // PointerGestureRecognizer lo dan -- este último, como ya se documentó más arriba, nunca se
-    // dispara con el dedo en Android). Como el proyecto solo compila para net9.0-android (ver
+    // dispara con el dedo en Android). Como el proyecto solo compila para net10.0-android (ver
     // csproj), se usa la vista nativa directamente -- mismo criterio ya establecido en
     // Infrastructure/Widgets/WidgetSnapshotService.cs -- en vez de añadir un paquete nuevo solo
     // por este gesto.

@@ -15,10 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configurar .NET 9
+      - name: Configurar .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 9.0.x
+          dotnet-version: 10.0.x
 
       - name: Instalar workload MAUI Android
         run: dotnet workload install maui-android
@@ -42,13 +42,13 @@ jobs:
           ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
           ANDROID_RELEASE_KEY_PASS: ${{ secrets.ANDROID_RELEASE_KEY_PASS }}
           ANDROID_RELEASE_STORE_PASS: ${{ secrets.ANDROID_RELEASE_STORE_PASS }}
-        run: dotnet build VideoGameLibraryAndroid.csproj -c Release -f net9.0-android --no-restore
+        run: dotnet build VideoGameLibraryAndroid.csproj -c Release -f net10.0-android --no-restore
 
       - name: Publicar release en GitHub
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk=$(find bin/Release/net9.0-android -maxdepth 1 -name "*-Signed.apk")
+          apk=$(find bin/Release/net10.0-android -maxdepth 1 -name "*-Signed.apk")
           gh release create "${{ github.ref_name }}" "$apk" \
             --title "${{ github.ref_name }}" \
             --generate-notes

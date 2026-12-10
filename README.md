@@ -21,9 +21,9 @@ Aplicación para Android que permite catalogar tu colección personal de videoju
 
 ## Requisitos
 
-- Android 5.0 (API 21) o superior.
+- Android 6.0 (API 23) o superior.
 - Cámara (opcional: sin cámara o sin permiso concedido, se puede rellenar cada juego a mano).
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) con el workload de MAUI (`dotnet workload install maui-android`) y el Android SDK, solo para compilar el proyecto (no hace falta si vas a instalar un APK ya compilado).
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (o posterior) con el workload de MAUI (`dotnet workload install maui-android`) y el Android SDK, solo para compilar el proyecto (no hace falta si vas a instalar un APK ya compilado).
 
 ## Descargar
 
@@ -41,19 +41,19 @@ Si prefieres compilarlo tú mismo desde el código fuente:
 2. Copia `Infrastructure/Accounts/SupabaseConfig.cs.example` a `Infrastructure/Accounts/SupabaseConfig.cs` y rellena `Url`/`AnonKey` con los de **tu propio** proyecto en [supabase.com](https://supabase.com) (ese archivo no está en el repo a propósito — ver [Configurar la base de datos](https://github.com/Arodriasen/VideoGameLibraryAndroid/wiki/Configurar-la-base-de-datos) en la wiki para la tabla y las políticas RLS que necesita).
 3. Compila y despliega a un dispositivo o emulador conectado:
    ```
-   dotnet build VideoGameLibraryAndroid.csproj -f net9.0-android -t:Run
+   dotnet build VideoGameLibraryAndroid.csproj -f net10.0-android -t:Run
    ```
 4. Para generar un `.apk` de Release (necesario para instalar por USB en la mayoría de dispositivos, ya que Debug usa Fast Deployment y no lleva el código incluido):
    ```
-   dotnet build VideoGameLibraryAndroid.csproj -c Release -f net9.0-android
+   dotnet build VideoGameLibraryAndroid.csproj -c Release -f net10.0-android
    ```
-   El APK firmado queda en `bin\Release\net9.0-android\com.arodriasen.videogamelibrary-Signed.apk`.
+   El APK firmado queda en `bin\Release\net10.0-android\com.arodriasen.videogamelibrary-Signed.apk`.
 
 También puedes abrir `VideoGameLibraryAndroid.sln` directamente con Visual Studio 2022 (workload ".NET Multi-platform App UI development").
 
 ## Tecnologías
 
-.NET MAUI (.NET 9), Entity Framework Core + PostgreSQL (Npgsql), Supabase (autenticación y sincronización de ajustes), BarcodeScanning.Native.Maui (ML Kit), CommunityToolkit.Mvvm, ClosedXML.
+.NET MAUI (.NET 10), Entity Framework Core + PostgreSQL (Npgsql), Supabase (autenticación y sincronización de ajustes), BarcodeScanning.Native.Maui (ML Kit), CommunityToolkit.Mvvm, ClosedXML.
 
 ## Licencia
 
